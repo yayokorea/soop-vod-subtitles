@@ -13,7 +13,9 @@ function selectLocale(languages) {
   return 'en';
 }
 
-export const localeCode = selectLocale([...navigator.languages, document.documentElement.lang]);
+export const localeCode = selectLocale([
+  ...(navigator.languages ?? []), navigator.language ?? '', document.documentElement.lang,
+]);
 export const locale = locales[localeCode];
 
 export function t(key, values = {}) {

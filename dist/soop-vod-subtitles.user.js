@@ -9,7 +9,7 @@
 // @name:vi            Trình duyệt phụ đề SOOP VOD
 // @name:id            Penjelajah Takarir SOOP VOD
 // @namespace          local.soop.vod.subtitles
-// @version            1.7.0
+// @version            1.7.1
 // @author             Yayo
 // @description        VOD 자막을 검색하고 재생 위치로 이동하거나 TXT로 저장합니다.
 // @description:ko     VOD 자막을 검색하고 재생 위치로 이동하거나 TXT로 저장합니다.
@@ -51,6 +51,7 @@
 			"description": "VOD 자막을 검색하고 재생 위치로 이동하거나 TXT로 저장합니다.",
 			"messages": {
 				"captionTitle": "자막",
+				"explorer": "자막 탐색기",
 				"menu": "자막 탐색기 열기 / 닫기",
 				"close": "자막 탐색기 닫기",
 				"search": "자막 또는 시간 검색",
@@ -93,6 +94,7 @@
 			"description": "Search SOOP VOD captions, jump to the matching moment, and save a TXT transcript.",
 			"messages": {
 				"captionTitle": "Captions",
+				"explorer": "Transcript Explorer",
 				"menu": "Toggle Transcript Explorer",
 				"close": "Close Transcript Explorer",
 				"search": "Search captions or time",
@@ -135,6 +137,7 @@
 			"description": "SOOPのアーカイブ字幕を検索し、該当箇所に移動したりTXTで保存したりできます。",
 			"messages": {
 				"captionTitle": "字幕",
+				"explorer": "字幕エクスプローラー",
 				"menu": "字幕エクスプローラーを開く／閉じる",
 				"close": "字幕エクスプローラーを閉じる",
 				"search": "字幕や時刻を検索",
@@ -177,6 +180,7 @@
 			"description": "搜索 SOOP 回放字幕、跳转到对应时间，并保存为 TXT。",
 			"messages": {
 				"captionTitle": "字幕",
+				"explorer": "字幕浏览器",
 				"menu": "打开或关闭字幕浏览器",
 				"close": "关闭字幕浏览器",
 				"search": "搜索字幕或时间",
@@ -219,6 +223,7 @@
 			"description": "搜尋 SOOP 回放字幕、跳至對應時間，並儲存為 TXT。",
 			"messages": {
 				"captionTitle": "字幕",
+				"explorer": "字幕瀏覽器",
 				"menu": "開啟或關閉字幕瀏覽器",
 				"close": "關閉字幕瀏覽器",
 				"search": "搜尋字幕或時間",
@@ -261,6 +266,7 @@
 			"description": "ค้นหาคำบรรยายวิดีโอย้อนหลังของ SOOP ข้ามไปยังช่วงที่พบ และบันทึกเป็น TXT",
 			"messages": {
 				"captionTitle": "คำบรรยาย",
+				"explorer": "เครื่องมือค้นหาคำบรรยาย",
 				"menu": "เปิดหรือปิดเครื่องมือคำบรรยาย",
 				"close": "ปิดเครื่องมือคำบรรยาย",
 				"search": "ค้นหาคำบรรยายหรือเวลา",
@@ -303,6 +309,7 @@
 			"description": "Tìm phụ đề video xem lại trên SOOP, chuyển đến thời điểm tương ứng và lưu tệp TXT.",
 			"messages": {
 				"captionTitle": "Phụ đề",
+				"explorer": "Trình duyệt phụ đề",
 				"menu": "Bật hoặc tắt trình duyệt phụ đề",
 				"close": "Đóng trình duyệt phụ đề",
 				"search": "Tìm phụ đề hoặc thời gian",
@@ -345,6 +352,7 @@
 			"description": "Cari takarir VOD SOOP, lompat ke bagian yang cocok, dan simpan sebagai TXT.",
 			"messages": {
 				"captionTitle": "Takarir",
+				"explorer": "Penjelajah Takarir",
 				"menu": "Buka atau tutup penjelajah takarir",
 				"close": "Tutup penjelajah takarir",
 				"search": "Cari takarir atau waktu",
@@ -395,7 +403,11 @@
 		}
 		return "en";
 	}
-	var localeCode = selectLocale([...navigator.languages, document.documentElement.lang]);
+	var localeCode = selectLocale([
+		...navigator.languages ?? [],
+		navigator.language ?? "",
+		document.documentElement.lang
+	]);
 	var locale = locales_default[localeCode];
 	function t(key, values = {}) {
 		return locale.messages[key].replace(/\{(\w+)\}/g, (_, field) => String(values[field] ?? ""));
@@ -507,14 +519,15 @@
 				trigger = document.createElement("button");
 				trigger.id = TRIGGER_ID;
 				trigger.type = "button";
-				trigger.setAttribute("aria-label", locale.name);
+				trigger.lang = localeCode;
+				trigger.setAttribute("aria-label", t("explorer"));
 				trigger.setAttribute("aria-pressed", String(opened));
 				trigger.innerHTML = `
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
           <rect x="3" y="4" width="18" height="16" rx="3"/>
           <path d="M7.5 8.5h9m-9 3.5h9m-9 3.5h5.5"/>
         </svg><span class="tooltip" aria-hidden="true"><span></span></span>`;
-				trigger.querySelector(".tooltip span").textContent = locale.name;
+				trigger.querySelector(".tooltip span").textContent = t("explorer");
 				trigger.addEventListener("pointerdown", (event) => event.stopPropagation());
 				trigger.addEventListener("keydown", (event) => {
 					if (event.key === " " || event.key === "Enter") event.stopPropagation();

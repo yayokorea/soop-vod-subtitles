@@ -103,14 +103,15 @@ import { captionLanguages, locale, localeCode, t } from './i18n.js';
       trigger = document.createElement('button');
       trigger.id = TRIGGER_ID;
       trigger.type = 'button';
-      trigger.setAttribute('aria-label', locale.name);
+      trigger.lang = localeCode;
+      trigger.setAttribute('aria-label', t('explorer'));
       trigger.setAttribute('aria-pressed', String(opened));
       trigger.innerHTML = `
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
           <rect x="3" y="4" width="18" height="16" rx="3"/>
           <path d="M7.5 8.5h9m-9 3.5h9m-9 3.5h5.5"/>
         </svg><span class="tooltip" aria-hidden="true"><span></span></span>`;
-      trigger.querySelector('.tooltip span').textContent = locale.name;
+      trigger.querySelector('.tooltip span').textContent = t('explorer');
       trigger.addEventListener('pointerdown', event => event.stopPropagation());
       trigger.addEventListener('keydown', event => {
         if (event.key === ' ' || event.key === 'Enter') event.stopPropagation();
