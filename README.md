@@ -7,7 +7,7 @@ SOOP 다시보기에서 자막을 검색하고 해당 구간으로 이동할 수
 ## 설치와 사용
 
 1. 브라우저에 Tampermonkey 또는 Violentmonkey를 설치합니다.
-2. [유저스크립트 설치](https://raw.githubusercontent.com/yayokorea/soop-vod-subtitles/main/dist/soop-vod-subtitles.user.js)를 열어 설치합니다.
+2. [Greasy Fork](https://greasyfork.org/scripts/613133) 또는 [GitHub](https://raw.githubusercontent.com/yayokorea/soop-vod-subtitles/main/dist/soop-vod-subtitles.user.js)에서 유저스크립트를 설치합니다.
 3. SOOP VOD를 열고 플레이어 하단의 CC 옆에 있는 자막 탐색기 버튼을 누릅니다.
 
 채팅이 있는 화면에서는 오른쪽 영역에 자막을 표시합니다. 스크린 모드에서는 채팅과 자막이 오른쪽 영역을 나눠 씁니다. 검색 결과를 누르면 자막 시작 2초 전으로 이동합니다. **현재 자막** 버튼으로 재생 위치의 자막으로 돌아올 수 있습니다.
