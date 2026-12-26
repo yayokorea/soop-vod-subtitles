@@ -9,7 +9,7 @@
 // @name:vi            Trình duyệt phụ đề SOOP VOD
 // @name:id            Penjelajah Takarir SOOP VOD
 // @namespace          local.soop.vod.subtitles
-// @version            1.8.0
+// @version            1.8.1
 // @author             Yayo
 // @description        VOD 자막을 검색하고 재생 위치로 이동하거나 TXT로 저장합니다.
 // @description:ko     VOD 자막을 검색하고 재생 위치로 이동하거나 TXT로 저장합니다.

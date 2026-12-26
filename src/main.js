@@ -651,7 +651,7 @@ import { captionLanguages, locale, localeCode, t } from './i18n.js';
     const token = generation;
     leadHighlight = null;
     const isCurrent = () => sequence === seekSequence && token === generation;
-    setSeekStatus(t('seeking', { time: row.stamp }));
+    setSeekStatus('');
     try {
       const coreFiles = core?.fileItems;
       const targetIndex = coreFiles?.findIndex(file => file.fileInfoKey === row.fileKey) ?? -1;
