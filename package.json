@@ -1,0 +1,23 @@
+{
+  "name": "soop-vod-subtitles",
+  "version": "1.7.0",
+  "private": true,
+  "description": "SOOP VOD 자막 탐색기",
+  "author": "Yayo",
+  "license": "MIT",
+  "homepage": "https://github.com/yayokorea/soop-vod-subtitles#readme",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yayokorea/soop-vod-subtitles.git"
+  },
+  "bugs": "https://github.com/yayokorea/soop-vod-subtitles/issues",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build"
+  },
+  "devDependencies": {
+    "vite": "^8.4.6",
+    "vite-plugin-monkey": "^8.1.1"
+  }
+}
