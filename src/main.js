@@ -17,6 +17,7 @@ import { captionLanguages, locale, localeCode, t } from './i18n.js';
   let rows = [], files = [], title = '', failed = [], done = 0, total = 0;
   let renderTimer = null, rowsDirty = false, activeButton = null, rendered = new Map();
   let seekSequence = 0, leadHighlight = null;
+  let fittedChatHeight = null;
   let captionLanguage = captionLanguages[0].captionCode;
   let railOrder = 'below';
   try {
@@ -69,6 +70,8 @@ import { captionLanguages, locale, localeCode, t } from './i18n.js';
   function mountStyles() {
     const active = '.screen_mode #webplayer:has(#wrapping_side > #' + ID + '[data-placement="screen"]:not([hidden]))';
     const rail = active + ' #webplayer_contents > #wrapping_side';
+    const fitted = '#webplayer #wrapping_side:has(> #' + ID + '[data-placement="rail"]';
+    const chat = ' > .chatting_box > #chatting_area';
     const style = document.createElement('style');
     style.textContent = `
       #player #${TRIGGER_ID}{position:relative;display:grid;place-items:center;flex:0 0 32px;
@@ -79,6 +82,10 @@ import { captionLanguages, locale, localeCode, t } from './i18n.js';
       #player #${TRIGGER_ID}[aria-pressed="true"]{color:var(--soop-color-blue-kr-kr_skyblue500,#00c2ff)}
       #player #${TRIGGER_ID}:focus-visible{outline:2px solid currentColor;outline-offset:-2px;border-radius:6px}
       #player #${TRIGGER_ID}:is(:hover,:focus-visible) > .tooltip{display:block!important}
+      ${fitted}[data-chat-fit]:not([hidden]))${chat}{
+        height:var(--transcript-chat-height)!important;min-height:0!important;max-height:none!important;
+      }
+      ${fitted}[data-chat-fit]:not([hidden])) > .chatting_box > .move_handle.TnB{touch-action:none}
       ${active}{
         --transcript-screen-width:min(392px,42vw);
         --transcript-screen-height:min(48dvh,550px);
@@ -193,6 +200,7 @@ import { captionLanguages, locale, localeCode, t } from './i18n.js';
         .follow{accent-color:var(--accent);margin:0}
         .seek-status{margin:0;padding:0 12px 6px;color:var(--muted);font-size:12px}
         .list{position:relative;border-top:1px solid var(--border);height:clamp(260px,46vh,490px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;overflow-anchor:none}
+        :host([data-chat-fit]) .list{height:var(--transcript-list-height)}
         .row{display:flex;align-items:baseline;gap:10px;width:100%;white-space:normal;text-align:left;border:0;border-radius:0;padding:7px 12px;background:transparent}
         .row:focus-visible{outline-offset:-2px}
         .time{color:var(--muted);font-size:12px;flex-shrink:0;font-variant-numeric:tabular-nums}
@@ -317,12 +325,74 @@ import { captionLanguages, locale, localeCode, t } from './i18n.js';
       host.dataset.placement = placement;
       if (ui.follow.checked) sync(true);
     }
+    fitChatAbove(rail);
     if (placement === 'player') fitPanel();
     if (revealOnMount && ui.panel.getBoundingClientRect().height) {
       revealOnMount = false;
       ui.panel.querySelector('header').scrollIntoView({ block: 'nearest', inline: 'nearest' });
       if (placement === 'player') fitPanel();
     }
+  }
+
+  function fitChatAbove(rail) {
+    if (host.dataset.placement !== 'rail' || railOrder !== 'above') {
+      delete host.dataset.chatFit;
+      fittedChatHeight = null;
+      return;
+    }
+    const chat = rail.querySelector(':scope > .chatting_box > #chatting_area');
+    if (!chat?.offsetHeight) {
+      delete host.dataset.chatFit;
+      return;
+    }
+    const handle = chat.parentElement.querySelector(':scope > .move_handle.TnB');
+    const panelBox = host.getBoundingClientRect();
+    const chatBox = chat.getBoundingClientRect();
+    const headerSpace = panelBox.height - ui.list.getBoundingClientRect().height;
+    const gap = Math.max(0, chatBox.top - panelBox.bottom);
+    const handleSpace = Math.max(0, (handle?.getBoundingClientRect().bottom ?? chatBox.bottom) - chatBox.bottom);
+    const height = document.documentElement.clientHeight;
+    const dockTop = Math.max(0, panelBox.top + window.scrollY);
+    const available = Math.floor(height - dockTop - headerSpace - gap - handleSpace - 8);
+    if (available < 120) {
+      delete host.dataset.chatFit;
+      return;
+    }
+
+    const preferredList = Math.min(490, Math.max(260, height * .46));
+    const listHeight = Math.floor(Math.min(preferredList, available * .68, available - Math.min(170, available / 2)));
+    const limit = available - listHeight;
+    const chatHeight = fittedChatHeight === null ? limit : Math.min(limit, Math.max(Math.min(160, limit), fittedChatHeight));
+    host.style.setProperty('--transcript-list-height', listHeight + 'px');
+    rail.style.setProperty('--transcript-chat-height', chatHeight + 'px');
+    host.dataset.chatFit = fittedChatHeight === null ? 'auto' : 'manual';
+  }
+
+  function resizeFittedChat(event) {
+    if (!opened || !host?.dataset.chatFit || event.button !== 0) return;
+    const handle = event.target.closest?.('#wrapping_side > .chatting_box > .move_handle.TnB');
+    if (!handle) return;
+    const chatBox = handle.parentElement;
+    const chat = chatBox.querySelector(':scope > #chatting_area');
+    if (!chat) return;
+
+    // The native handler enforces a 500px minimum, which can exceed the available space.
+    event.preventDefault();
+    event.stopPropagation();
+    const startY = event.clientY;
+    const height = chat.getBoundingClientRect().height;
+    const pointer = event.pointerId;
+    const rail = chatBox.parentElement;
+    const gesture = new AbortController();
+    handle.setPointerCapture(pointer);
+    handle.addEventListener('pointermove', move => {
+      if (move.pointerId !== pointer || !opened || !host.dataset.chatFit) return;
+      const delta = move.clientY - startY;
+      if (!delta) return;
+      fittedChatHeight = Math.round(height + delta);
+      fitChatAbove(rail);
+    }, { signal: gesture.signal });
+    handle.addEventListener('lostpointercapture', () => gesture.abort(), { once: true });
   }
 
   function fitPanel() {
@@ -364,7 +434,11 @@ import { captionLanguages, locale, localeCode, t } from './i18n.js';
     host.hidden = !opened;
     trigger?.setAttribute('aria-pressed', String(opened));
     revealOnMount = opened;
-    if (!opened) return;
+    if (!opened) {
+      delete host.dataset.chatFit;
+      fittedChatHeight = null;
+      return;
+    }
     placePanel();
     if (currentId !== vodId() || (!loading && !rowByKey.size && !ui.status.textContent)) load();
     else if (ui.follow.checked) sync(true);
@@ -716,6 +790,8 @@ import { captionLanguages, locale, localeCode, t } from './i18n.js';
   mountStyles();
   mountTrigger();
   GM_registerMenuCommand(MENU, () => toggle());
+  document.addEventListener('pointerdown', resizeFittedChat, true);
+  window.addEventListener('resize', () => { if (opened) placePanel(); });
   for (const event of ['timeupdate', 'seeked', 'loadedmetadata']) {
     document.addEventListener(event, ({ target }) => {
       if (opened && target.matches?.('video#video')) sync();
