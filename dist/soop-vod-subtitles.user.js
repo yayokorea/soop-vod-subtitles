@@ -9,7 +9,7 @@
 // @name:vi            Trình duyệt phụ đề SOOP VOD
 // @name:id            Penjelajah Takarir SOOP VOD
 // @namespace          local.soop.vod.subtitles
-// @version            1.7.1
+// @version            1.8.0
 // @author             Yayo
 // @description        VOD 자막을 검색하고 재생 위치로 이동하거나 TXT로 저장합니다.
 // @description:ko     VOD 자막을 검색하고 재생 위치로 이동하거나 TXT로 저장합니다.
@@ -54,6 +54,8 @@
 				"explorer": "자막 탐색기",
 				"menu": "자막 탐색기 열기 / 닫기",
 				"close": "자막 탐색기 닫기",
+				"moveAboveChat": "채팅 위로 이동",
+				"moveBelowChat": "채팅 아래로 이동",
 				"search": "자막 또는 시간 검색",
 				"captionLanguage": "자막 언어",
 				"follow": "재생 따라가기",
@@ -97,6 +99,8 @@
 				"explorer": "Transcript Explorer",
 				"menu": "Toggle Transcript Explorer",
 				"close": "Close Transcript Explorer",
+				"moveAboveChat": "Move above chat",
+				"moveBelowChat": "Move below chat",
 				"search": "Search captions or time",
 				"captionLanguage": "Caption language",
 				"follow": "Follow playback",
@@ -140,6 +144,8 @@
 				"explorer": "字幕エクスプローラー",
 				"menu": "字幕エクスプローラーを開く／閉じる",
 				"close": "字幕エクスプローラーを閉じる",
+				"moveAboveChat": "チャットの上に移動",
+				"moveBelowChat": "チャットの下に移動",
 				"search": "字幕や時刻を検索",
 				"captionLanguage": "字幕の言語",
 				"follow": "再生に追従",
@@ -183,6 +189,8 @@
 				"explorer": "字幕浏览器",
 				"menu": "打开或关闭字幕浏览器",
 				"close": "关闭字幕浏览器",
+				"moveAboveChat": "移到聊天上方",
+				"moveBelowChat": "移到聊天下方",
 				"search": "搜索字幕或时间",
 				"captionLanguage": "字幕语言",
 				"follow": "跟随播放",
@@ -226,6 +234,8 @@
 				"explorer": "字幕瀏覽器",
 				"menu": "開啟或關閉字幕瀏覽器",
 				"close": "關閉字幕瀏覽器",
+				"moveAboveChat": "移到聊天上方",
+				"moveBelowChat": "移到聊天下方",
 				"search": "搜尋字幕或時間",
 				"captionLanguage": "字幕語言",
 				"follow": "跟隨播放",
@@ -269,6 +279,8 @@
 				"explorer": "เครื่องมือค้นหาคำบรรยาย",
 				"menu": "เปิดหรือปิดเครื่องมือคำบรรยาย",
 				"close": "ปิดเครื่องมือคำบรรยาย",
+				"moveAboveChat": "ย้ายไปไว้เหนือแชต",
+				"moveBelowChat": "ย้ายไปไว้ใต้แชต",
 				"search": "ค้นหาคำบรรยายหรือเวลา",
 				"captionLanguage": "ภาษาคำบรรยาย",
 				"follow": "ตามการเล่น",
@@ -312,6 +324,8 @@
 				"explorer": "Trình duyệt phụ đề",
 				"menu": "Bật hoặc tắt trình duyệt phụ đề",
 				"close": "Đóng trình duyệt phụ đề",
+				"moveAboveChat": "Chuyển lên trên khung trò chuyện",
+				"moveBelowChat": "Chuyển xuống dưới khung trò chuyện",
 				"search": "Tìm phụ đề hoặc thời gian",
 				"captionLanguage": "Ngôn ngữ phụ đề",
 				"follow": "Theo dõi phát lại",
@@ -355,6 +369,8 @@
 				"explorer": "Penjelajah Takarir",
 				"menu": "Buka atau tutup penjelajah takarir",
 				"close": "Tutup penjelajah takarir",
+				"moveAboveChat": "Pindah ke atas obrolan",
+				"moveBelowChat": "Pindah ke bawah obrolan",
 				"search": "Cari takarir atau waktu",
 				"captionLanguage": "Bahasa takarir",
 				"follow": "Ikuti pemutaran",
@@ -418,6 +434,7 @@
 		const ID = "soop-transcript-dock";
 		const TRIGGER_ID = "soop-transcript-trigger";
 		const CAPTION_LANGUAGE_KEY = "soop-transcript.caption-language";
+		const RAIL_ORDER_KEY = "soop-transcript.rail-order";
 		const page = _unsafeWindow;
 		const requests = new Set();
 		const cache = new Map();
@@ -427,9 +444,11 @@
 		let renderTimer = null, rowsDirty = false, activeButton = null, rendered = new Map();
 		let seekSequence = 0, leadHighlight = null;
 		let captionLanguage = captionLanguages[0].captionCode;
+		let railOrder = "below";
 		try {
 			const saved = localStorage.getItem(CAPTION_LANGUAGE_KEY);
 			if (captionLanguages.some((language) => language.captionCode === saved)) captionLanguage = saved;
+			if (localStorage.getItem(RAIL_ORDER_KEY) === "above") railOrder = "above";
 		} catch {}
 		const vodId = () => location.pathname.match(/^\/player\/(\d+)(?:\/|$)/)?.[1] || "";
 		const stamp = (seconds) => {
@@ -578,6 +597,7 @@
         :host(:is([data-placement=rail],[data-placement=screen])) .follow-label{margin-inline-end:auto}
         :host([data-placement=screen]) .frame{height:100%}
         :host([data-placement=screen]) .panel{display:flex;flex-direction:column;height:100%;border-width:1px 0 0;border-radius:0}
+        :host([data-placement=screen][data-rail-order=above]) .panel{border-width:0 0 1px}
         :host([data-placement=screen]) .list{flex:1 1 0;min-height:0;height:auto}
         .tools,.heading{display:flex;align-items:center;gap:8px;min-width:0}
         header{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px 8px;padding:8px 12px 10px;scroll-margin-bottom:min(112px,15vh)}
@@ -589,7 +609,14 @@
         button:hover{background:var(--hover)}
         button:disabled{opacity:.45;cursor:default}
         button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
-        .close{grid-area:1/2;display:grid;place-items:center;width:30px;height:30px;padding:0;font-size:19px;line-height:1;background:transparent;color:var(--muted)}
+        .header-actions{grid-area:1/2;display:flex;align-items:center;gap:2px}
+        .icon-button{position:relative;display:grid;place-items:center;width:30px;height:30px;padding:0;background:transparent;color:var(--muted);line-height:1}
+        .icon-button:hover{background:var(--hover);color:var(--ink)}
+        .icon-button svg{display:block;width:17px;height:17px}
+        .close{font-size:19px}
+        :host([data-rail-order=above]) .dock-position svg{transform:rotate(180deg)}
+        .dock-tip{display:none;position:absolute;inset-inline-end:0;top:calc(100% + 3px);z-index:2;padding:7px 10px;border-radius:8px;background:rgba(23,25,28,.94);color:#fff;font-size:12px;line-height:1.2;pointer-events:none}
+        .dock-position:is(:hover,:focus-visible) .dock-tip{display:block}
         input[type=search]{flex:1 1 126px;min-width:0;padding:5px 9px;background:var(--soft);color:inherit;border:1px solid var(--border);border-radius:8px}
         input[type=search]::placeholder{color:var(--muted)}
         .language{max-width:100%;padding:5px 6px;color:inherit;background:var(--soft);border:1px solid var(--border);border-radius:8px}
@@ -608,7 +635,16 @@
       <div class="frame"><section class="panel" aria-label="${locale.name}">
         <header>
           <div class="heading"><h2>${t("captionTitle")}</h2><div class="status" role="status"></div></div>
-          <button class="close" type="button" aria-label="${t("close")}">×</button>
+          <div class="header-actions">
+            <button class="dock-position icon-button" type="button" hidden>
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="3" width="14" height="14" rx="2"/>
+                <path d="M10 13V7m-2.5 2.5L10 7l2.5 2.5"/>
+              </svg>
+              <span class="dock-tip" aria-hidden="true"></span>
+            </button>
+            <button class="close icon-button" type="button" aria-label="${t("close")}">×</button>
+          </div>
           <div class="tools">
             <input class="search" type="search" placeholder="${t("search")}" aria-label="${t("search")}">
             <select class="language" aria-label="${t("captionLanguage")}"></select>
@@ -632,9 +668,22 @@
 				"current",
 				"retry",
 				"save",
-				"seek-status"
+				"seek-status",
+				"dock-position"
 			].map((name) => [name, get(name)]));
 			get("close").onclick = () => toggle(false);
+			ui["dock-position"].onclick = () => {
+				const focused = shadow.activeElement === ui["dock-position"];
+				railOrder = railOrder === "above" ? "below" : "above";
+				try {
+					localStorage.setItem(RAIL_ORDER_KEY, railOrder);
+				} catch {}
+				updateRailOrder();
+				revealOnMount = true;
+				placePanel();
+				if (focused) ui["dock-position"].focus({ preventScroll: true });
+			};
+			updateRailOrder();
 			for (const language of captionLanguages) ui.language.add(new Option(language.label, language.captionCode));
 			ui.language.value = captionLanguage;
 			ui.language.onchange = () => {
@@ -671,6 +720,13 @@
 			});
 			shadow.addEventListener("keyup", (event) => event.stopPropagation());
 		}
+		function updateRailOrder() {
+			host.dataset.railOrder = railOrder;
+			const label = t(railOrder === "above" ? "moveBelowChat" : "moveAboveChat");
+			const button = ui["dock-position"];
+			button.setAttribute("aria-label", label);
+			button.querySelector(".dock-tip").textContent = label;
+		}
 		function placePanel() {
 			const rail = document.querySelector("#webplayer_contents > #wrapping_side");
 			const video = document.querySelector("#player_area > .htmlplayer_wrap");
@@ -681,8 +737,12 @@
 			const canUseRail = viewportWidth > 760 && videoBox?.width > 0 && railBox?.width >= 260 && railBox.left >= videoBox.right - 1 && railBox.right <= viewportWidth + 1 && railBox.top < videoBox.bottom;
 			if (screenMode || canUseRail) {
 				const related = rail.querySelector(":scope > .list_box");
-				const next = screenMode ? null : related;
-				if (host.parentElement !== rail || host.nextElementSibling !== next) rail.insertBefore(host, next);
+				const chat = rail.querySelector(screenMode ? ":scope > section.box" : ":scope > .chatting_box");
+				const next = railOrder === "above" ? chat || related : screenMode ? null : related;
+				if (host.parentElement !== rail || host.nextElementSibling !== next) {
+					if (host.parentElement === rail && typeof rail.moveBefore === "function") rail.moveBefore(host, next);
+					else rail.insertBefore(host, next);
+				}
 			} else {
 				const anchor = document.querySelector("#player_area > .player_bottom > .broadcast_information") || video;
 				if (!anchor) {
@@ -692,6 +752,7 @@
 				if (anchor.nextElementSibling !== host) anchor.after(host);
 			}
 			const placement = screenMode ? "screen" : canUseRail ? "rail" : "player";
+			ui["dock-position"].hidden = placement === "player";
 			if (host.dataset.placement !== placement) {
 				host.dataset.placement = placement;
 				if (ui.follow.checked) sync(true);

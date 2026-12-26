@@ -8,6 +8,8 @@ Cari takarir tayangan ulang SOOP, ikuti posisi pemutaran, atau simpan transkrip 
 2. Buka VOD SOOP dan klik tombol penjelajah takarir di sebelah CC pada bilah pemutar.
 3. Klik hasil pencarian untuk melompat dua detik sebelum takarir dimulai. **Takarir saat ini** membawa Anda kembali ke posisi pemutaran.
 
+Gunakan ikon posisi di samping tombol tutup untuk memindahkan panel takarir ke atas atau ke bawah obrolan. Panel mengingat pilihan Anda.
+
 Panel juga berfungsi dalam mode layar SOOP. Saat obrolan terbuka, obrolan dan takarir berbagi kolom kanan.
 
 Bahasa antarmuka mengikuti pengaturan peramban. Bahasa takarir dipilih secara terpisah. Pilihannya mengikuti takarir yang disediakan SOOP untuk setiap VOD.
